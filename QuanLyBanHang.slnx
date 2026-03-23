@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="QuanLyBanHang.BLL/QuanLyBanHang.BLL.csproj" />
+  <Project Path="QuanLyBanHang.DAL/QuanLyBanHang.DAL.csproj" />
+  <Project Path="QuanLyBanHang.DTO/QuanLyBanHang.DTO.csproj" />
+  <Project Path="QuanLyBanHang.GUI/QuanLyBanHang.GUI.csproj" />
+</Solution>
