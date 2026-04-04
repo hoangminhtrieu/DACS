@@ -6,6 +6,7 @@ static class Program
     static void Main()
     {
         ApplicationConfiguration.Initialize();
+        QuanLyBanHang.DAL.DatabaseHelper.InitUpdate_V3_1();
         Application.Run(new frmDangNhap());
     }
 }

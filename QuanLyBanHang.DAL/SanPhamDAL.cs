@@ -8,7 +8,7 @@ namespace QuanLyBanHang.DAL
     {
         public DataTable GetAll()
         {
-            string query = "SELECT MaSanPham, TenSanPham, MaVach, DonViTinh, DonGia, TonKhoBanDau, MucTonToiThieu, NgayTao FROM SanPham ORDER BY NgayTao DESC";
+            string query = "SELECT sp.MaSanPham, sp.TenSanPham, sp.MaDanhMuc, dm.TenDanhMuc, sp.MaVach, sp.DonViTinh, sp.DonGia, sp.TonKhoBanDau, sp.MucTonToiThieu, sp.NgayTao FROM SanPham sp LEFT JOIN DanhMuc dm ON sp.MaDanhMuc = dm.MaDanhMuc ORDER BY sp.NgayTao DESC";
             return DatabaseHelper.ExecuteQuery(query);
         }
 
@@ -28,7 +28,7 @@ namespace QuanLyBanHang.DAL
 
         public DataTable Search(string keyword)
         {
-            string query = "SELECT * FROM SanPham WHERE TenSanPham LIKE @Keyword OR MaSanPham LIKE @Keyword OR MaVach LIKE @Keyword";
+            string query = "SELECT sp.*, dm.TenDanhMuc FROM SanPham sp LEFT JOIN DanhMuc dm ON sp.MaDanhMuc = dm.MaDanhMuc WHERE sp.TenSanPham LIKE @Keyword OR sp.MaSanPham LIKE @Keyword OR sp.MaVach LIKE @Keyword";
             SqlParameter[] parameters = { new SqlParameter("@Keyword", $"%{keyword}%") };
             return DatabaseHelper.ExecuteQuery(query, parameters);
         }
@@ -55,8 +55,8 @@ namespace QuanLyBanHang.DAL
 
         public int Insert(SanPhamDTO sp)
         {
-            string query = @"INSERT INTO SanPham (MaSanPham, TenSanPham, MaVach, DonViTinh, DonGia, TonKhoBanDau, MucTonToiThieu, NgayTao)
-                             VALUES (@MaSanPham, @TenSanPham, @MaVach, @DonViTinh, @DonGia, @TonKhoBanDau, @MucTonToiThieu, @NgayTao)";
+            string query = @"INSERT INTO SanPham (MaSanPham, TenSanPham, MaDanhMuc, MaVach, DonViTinh, DonGia, TonKhoBanDau, MucTonToiThieu, NgayTao)
+                             VALUES (@MaSanPham, @TenSanPham, @MaDanhMuc, @MaVach, @DonViTinh, @DonGia, @TonKhoBanDau, @MucTonToiThieu, @NgayTao)";
             SqlParameter[] parameters =
             {
                 new SqlParameter("@MaSanPham", sp.MaSanPham),
@@ -73,7 +73,7 @@ namespace QuanLyBanHang.DAL
 
         public int Update(SanPhamDTO sp)
         {
-            string query = @"UPDATE SanPham SET TenSanPham = @TenSanPham, MaVach = @MaVach, DonViTinh = @DonViTinh,
+            string query = @"UPDATE SanPham SET TenSanPham = @TenSanPham, MaDanhMuc = @MaDanhMuc, MaVach = @MaVach, DonViTinh = @DonViTinh,
                              DonGia = @DonGia, TonKhoBanDau = @TonKhoBanDau, MucTonToiThieu = @MucTonToiThieu
                              WHERE MaSanPham = @MaSanPham";
             SqlParameter[] parameters =

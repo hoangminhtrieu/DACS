@@ -52,6 +52,8 @@ namespace QuanLyBanHang.GUI
                 {
                     dgv.Columns["MaSanPham"].HeaderText = "Mã SP";
                     dgv.Columns["TenSanPham"].HeaderText = "Tên SP";
+                    if (dgv.Columns.Contains("TenDanhMuc")) dgv.Columns["TenDanhMuc"].HeaderText = "Danh mục";
+                    if (dgv.Columns.Contains("MaDanhMuc")) dgv.Columns["MaDanhMuc"].Visible = false;
                     if (dgv.Columns.Contains("MaVach")) dgv.Columns["MaVach"].HeaderText = "Mã vạch";
                     dgv.Columns["DonViTinh"].HeaderText = "ĐVT";
                     dgv.Columns["DonGia"].HeaderText = "Đơn giá";
@@ -74,12 +76,13 @@ namespace QuanLyBanHang.GUI
             {
                 MaSanPham = r.Cells["MaSanPham"].Value?.ToString() ?? "",
                 TenSanPham = r.Cells["TenSanPham"].Value?.ToString() ?? "",
+                MaDanhMuc = r.DataGridView.Columns.Contains("MaDanhMuc") ? r.Cells["MaDanhMuc"].Value?.ToString() ?? "DM00" : "DM00",
                 MaVach = r.DataGridView.Columns.Contains("MaVach") ? r.Cells["MaVach"].Value?.ToString() : null,
-                DonViTinh = r.Cells["DonViTinh"].Value?.ToString(),
-                DonGia = Convert.ToDecimal(r.Cells["DonGia"].Value),
+                DonViTinh = r.DataGridView.Columns.Contains("DonViTinh") ? r.Cells["DonViTinh"].Value?.ToString() : null,
+                DonGia = r.DataGridView.Columns.Contains("DonGia") ? Convert.ToDecimal(r.Cells["DonGia"].Value) : 0,
                 TonKhoBanDau = r.DataGridView.Columns.Contains("TonKhoBanDau") ? Convert.ToInt32(r.Cells["TonKhoBanDau"].Value) : 0,
                 MucTonToiThieu = r.DataGridView.Columns.Contains("MucTonToiThieu") ? Convert.ToInt32(r.Cells["MucTonToiThieu"].Value) : 10,
-                NgayTao = Convert.ToDateTime(r.Cells["NgayTao"].Value)
+                NgayTao = r.DataGridView.Columns.Contains("NgayTao") ? Convert.ToDateTime(r.Cells["NgayTao"].Value) : DateTime.Now
             };
             using var f = new frmSanPhamDialog(sp); if (f.ShowDialog() == DialogResult.OK) LoadData();
         }
@@ -95,6 +98,7 @@ namespace QuanLyBanHang.GUI
     public class frmSanPhamDialog : Form
     {
         private TextBox txtMa = null!, txtTen = null!, txtDVT = null!, txtMaVach = null!;
+        private ComboBox cboDanhMuc = null!;
         private NumericUpDown numDG = null!, numTon = null!, numMin = null!;
         private bool _isEdit; private SanPhamDTO? _ex; private SanPhamBLL bll = new();
 
@@ -113,6 +117,12 @@ namespace QuanLyBanHang.GUI
             int y = 0;
             AddF(pnlMain, "Mã SP:", ref y, out txtMa); if (_isEdit) txtMa.ReadOnly = true;
             AddF(pnlMain, "Tên SP:", ref y, out txtTen);
+
+            pnlMain.Controls.Add(new Label { Text = "Danh mục:", Location = new Point(0, y + 3), AutoSize = true, Font = new Font("Segoe UI", 10, FontStyle.Bold), ForeColor = UIHelper.clrTextBase });
+            cboDanhMuc = new ComboBox { Location = new Point(130, y), Size = new Size(260, 30), Font = new Font("Segoe UI", 11), DropDownStyle = ComboBoxStyle.DropDownList };
+            pnlMain.Controls.Add(cboDanhMuc); y += 40;
+            LoadCategories();
+
             AddF(pnlMain, "Mã vạch:", ref y, out txtMaVach);
             AddF(pnlMain, "ĐVT:", ref y, out txtDVT);
 
@@ -144,10 +154,19 @@ namespace QuanLyBanHang.GUI
             p.Controls.Add(t); y += 40;
         }
 
+        private void LoadCategories()
+        {
+            var dmBll = new DanhMucBLL();
+            cboDanhMuc.DataSource = dmBll.GetAll();
+            cboDanhMuc.DisplayMember = "TenDanhMuc";
+            cboDanhMuc.ValueMember = "MaDanhMuc";
+        }
+
         private void FillData()
         {
             if (_ex == null) return;
             txtMa.Text = _ex.MaSanPham; txtTen.Text = _ex.TenSanPham;
+            cboDanhMuc.SelectedValue = _ex.MaDanhMuc;
             txtMaVach.Text = _ex.MaVach; txtDVT.Text = _ex.DonViTinh;
             numDG.Value = _ex.DonGia; numTon.Value = _ex.TonKhoBanDau; numMin.Value = _ex.MucTonToiThieu;
         }
@@ -156,7 +175,17 @@ namespace QuanLyBanHang.GUI
         {
             try
             {
-                var sp = new SanPhamDTO { MaSanPham = txtMa.Text.Trim(), TenSanPham = txtTen.Text.Trim(), MaVach = txtMaVach.Text.Trim(), DonViTinh = txtDVT.Text.Trim(), DonGia = numDG.Value, TonKhoBanDau = (int)numTon.Value, MucTonToiThieu = (int)numMin.Value, NgayTao = DateTime.Now };
+                var sp = new SanPhamDTO { 
+                    MaSanPham = txtMa.Text.Trim(), 
+                    TenSanPham = txtTen.Text.Trim(), 
+                    MaDanhMuc = cboDanhMuc.SelectedValue?.ToString() ?? "DM00",
+                    MaVach = txtMaVach.Text.Trim(), 
+                    DonViTinh = txtDVT.Text.Trim(), 
+                    DonGia = numDG.Value, 
+                    TonKhoBanDau = (int)numTon.Value, 
+                    MucTonToiThieu = (int)numMin.Value, 
+                    NgayTao = DateTime.Now 
+                };
                 if (_isEdit) bll.Update(sp); else bll.Insert(sp);
                 this.DialogResult = DialogResult.OK; this.Close();
             }

@@ -8,15 +8,15 @@ namespace QuanLyBanHang.GUI
     public class frmPOS : Form
     {
         private TextBox txtTimKiem = null!, txtSoPhieu = null!, txtMaGiamGia = null!;
-        private ComboBox cboKhachHang = null!, cboKho = null!;
+        private NumericUpDown numTienKhach = null!, numGiamThem = null!;
+        private ComboBox cboKhachHang = null!, cboKho = null!, cboLoaiGiamThem = null!;
         private DataGridView dgvSanPham = null!, dgvGioHang = null!;
-        private NumericUpDown numTienKhach = null!;
         private Label lblTongTien = null!, lblGiamGia = null!, lblTongCong = null!, lblTienThua = null!;
         private Button btnThanhToan = null!, btnHold = null!, btnIn = null!, btnApMa = null!;
         private DataTable dtGioHang = null!;
         private SanPhamBLL spBLL = new(); private KhachHangBLL khBLL = new(); private KhoBLL khoBLL = new();
         private HoaDonXuatBLL hdxBLL = new(); private MaGiamGiaBLL mgBLL = new();
-        private decimal _giamGia = 0;
+        private decimal _giamGiaMa = 0;
 
         // V3 Colors
         private readonly Color clrPrimary = Color.FromArgb(63, 81, 181);
@@ -105,20 +105,29 @@ namespace QuanLyBanHang.GUI
             var pnlCartActions = new Panel { Dock = DockStyle.Top, Height = 45 };
             Button btnRemove = CreateActionButton("Xóa dòng", clrDanger, (s, e) => { if (dgvGioHang.CurrentRow != null) { dtGioHang.Rows.RemoveAt(dgvGioHang.CurrentRow.Index); TinhTong(); } });
             btnRemove.Location = new Point(0, 5); btnRemove.Width = 100;
-            pnlCartActions.Controls.Add(btnRemove);
+            Button btnClear = CreateActionButton("Xóa tất cả", Color.FromArgb(245, 158, 11), (s, e) => { if (MessageBox.Show("Xóa toàn bộ giỏ hàng?", "Xác nhận", MessageBoxButtons.YesNo) == DialogResult.Yes) { dtGioHang.Rows.Clear(); TinhTong(); } });
+            btnClear.Location = new Point(110, 5); btnClear.Width = 100;
+            pnlCartActions.Controls.AddRange(new Control[] { btnRemove, btnClear });
             pnlRight.Controls.Add(pnlCartActions);
 
             // Payment Panel
-            var pnlPayment = new Panel { Dock = DockStyle.Bottom, Height = 280, Padding = new Padding(0, 20, 0, 0) };
+            var pnlPayment = new Panel { Dock = DockStyle.Bottom, Height = 310, Padding = new Padding(0, 20, 0, 0) };
             pnlPayment.Paint += (s, e) => e.Graphics.DrawLine(new Pen(clrBorder, 1), 0, 10, pnlPayment.Width, 10);
 
             lblTongTien = new Label { Text = "Tạm tính: 0 đ", Font = new Font("Segoe UI", 11), Location = new Point(0, 25), AutoSize = true, ForeColor = Color.FromArgb(71, 85, 105) };
             
+            pnlPayment.Controls.Add(new Label { Text = "Thêm:", Location = new Point(260, 25), AutoSize = true });
+            numGiamThem = new NumericUpDown { Location = new Point(315, 23), Width = 120, Maximum = 999999999, ThousandsSeparator = true };
+            cboLoaiGiamThem = new ComboBox { Location = new Point(445, 23), Width = 55, DropDownStyle = ComboBoxStyle.DropDownList };
+            cboLoaiGiamThem.Items.AddRange(new object[] { "VND", "%" }); cboLoaiGiamThem.SelectedIndex = 0;
+            numGiamThem.ValueChanged += (s, e) => TinhTong();
+            cboLoaiGiamThem.SelectedIndexChanged += (s, e) => TinhTong();
+
             txtMaGiamGia = new TextBox { Location = new Point(0, 60), Width = 150, PlaceholderText = "Mã giảm giá" };
             btnApMa = CreateActionButton("Áp mã", Color.FromArgb(109, 40, 217), BtnApMa_Click);
             btnApMa.Location = new Point(160, 58); btnApMa.Width = 80; btnApMa.Height = 32;
 
-            lblGiamGia = new Label { Text = "Giảm giá: 0 đ", Font = new Font("Segoe UI", 11), Location = new Point(260, 62), AutoSize = true, ForeColor = clrAccent };
+            lblGiamGia = new Label { Text = "Tổng giảm: 0 đ", Font = new Font("Segoe UI", 11), Location = new Point(260, 62), AutoSize = true, ForeColor = clrAccent };
             lblTongCong = new Label { Text = "TỔNG CỘNG: 0 đ", Font = new Font("Segoe UI", 20, FontStyle.Bold), Location = new Point(-2, 100), AutoSize = true, ForeColor = clrPrimary };
 
             numTienKhach = new NumericUpDown { Location = new Point(130, 155), Width = 180, Font = new Font("Segoe UI", 14, FontStyle.Bold), Maximum = 999999999, ThousandsSeparator = true };
@@ -137,7 +146,7 @@ namespace QuanLyBanHang.GUI
             btnIn = CreateActionButton("🖨️ IN", Color.FromArgb(59, 130, 246), BtnIn_Click);
             btnIn.Location = new Point(355, 210); btnIn.Width = 80; btnIn.Height = 50;
 
-            pnlPayment.Controls.AddRange(new Control[] { lblTongTien, txtMaGiamGia, btnApMa, lblGiamGia, lblTongCong, lblTienThua, btnThanhToan, btnHold, btnIn });
+            pnlPayment.Controls.AddRange(new Control[] { lblTongTien, numGiamThem, cboLoaiGiamThem, txtMaGiamGia, btnApMa, lblGiamGia, lblTongCong, lblTienThua, btnThanhToan, btnHold, btnIn });
             pnlRight.Controls.Add(pnlPayment);
 
             pnlMain.Controls.Add(pnlLeft, 0, 0);
@@ -206,19 +215,31 @@ namespace QuanLyBanHang.GUI
             } catch { }
         }
 
+        private decimal GetGiamGia(decimal tongTienHang)
+        {
+            decimal giamThem = 0;
+            if (numGiamThem != null && cboLoaiGiamThem != null)
+            {
+                if (cboLoaiGiamThem.Text == "%") giamThem = tongTienHang * (numGiamThem.Value / 100m);
+                else giamThem = numGiamThem.Value;
+            }
+            return _giamGiaMa + giamThem;
+        }
+
         private void TinhTong()
         {
-            decimal tong = 0;
-            foreach (DataRow row in dtGioHang.Rows) tong += Convert.ToDecimal(row["ThanhTien"]);
+            decimal tong = GetTongTienHang();
             lblTongTien.Text = $"Tạm tính: {tong:N0} đ";
-            decimal tongCong = Math.Max(0, tong - _giamGia);
+            decimal tongGiam = GetGiamGia(tong);
+            lblGiamGia.Text = $"Tổng giảm: {tongGiam:N0} đ";
+            decimal tongCong = Math.Max(0, tong - tongGiam);
             lblTongCong.Text = $"TỔNG CỘNG: {tongCong:N0} đ";
             TinhTienThua();
         }
 
         private void TinhTienThua()
         {
-            decimal tongCong = Math.Max(0, GetTongTienHang() - _giamGia);
+            decimal tongCong = Math.Max(0, GetTongTienHang() - GetGiamGia(GetTongTienHang()));
             decimal thua = numTienKhach.Value - tongCong;
             lblTienThua.Text = $"Tiền thừa: {(thua > 0 ? thua : 0):N0} đ";
             lblTienThua.ForeColor = thua >= 0 ? clrAccent : clrDanger;
@@ -229,8 +250,8 @@ namespace QuanLyBanHang.GUI
         private void BtnApMa_Click(object? sender, EventArgs e)
         {
             try {
-                _giamGia = mgBLL.ApDungMaGiam(txtMaGiamGia.Text.Trim(), GetTongTienHang());
-                lblGiamGia.Text = $"Giảm giá: {_giamGia:N0} đ"; TinhTong();
+                _giamGiaMa = mgBLL.ApDungMaGiam(txtMaGiamGia.Text.Trim(), GetTongTienHang());
+                TinhTong();
                 MessageBox.Show("Áp dụng mã thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
             } catch (Exception ex) { MessageBox.Show(ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
         }
@@ -238,13 +259,13 @@ namespace QuanLyBanHang.GUI
         private void BtnThanhToan_Click(object? sender, EventArgs e)
         {
             if (dtGioHang.Rows.Count == 0) return;
-            decimal tongCong = Math.Max(0, GetTongTienHang() - _giamGia);
+            decimal tongCong = Math.Max(0, GetTongTienHang() - GetGiamGia(GetTongTienHang()));
             if (numTienKhach.Value < tongCong) { MessageBox.Show("Tiền khách chưa đủ!"); return; }
 
             try {
                 var hdx = new HoaDonXuatDTO {
                     SoPhieuXuat = txtSoPhieu.Text, MaKhachHang = cboKhachHang.SelectedValue?.ToString() ?? "",
-                    NgayTao = DateTime.Now, GiamGia = _giamGia, TienKhachDua = numTienKhach.Value,
+                    NgayTao = DateTime.Now, GiamGia = GetGiamGia(GetTongTienHang()), TienKhachDua = numTienKhach.Value,
                     TienThua = numTienKhach.Value - tongCong, TrangThai = "Completed",
                     MaGiamGia = string.IsNullOrWhiteSpace(txtMaGiamGia.Text) ? null : txtMaGiamGia.Text.Trim()
                 };
@@ -275,7 +296,7 @@ namespace QuanLyBanHang.GUI
 
         private void ResetForm()
         {
-            dtGioHang.Clear(); _giamGia = 0; TinhTong();
+            dtGioHang.Clear(); _giamGiaMa = 0; numGiamThem.Value = 0; TinhTong();
             txtSoPhieu.Text = $"PX{DateTime.Now:yyMMddHHmm}"; txtMaGiamGia.Clear(); numTienKhach.Value = 0;
         }
 
@@ -296,7 +317,7 @@ namespace QuanLyBanHang.GUI
                     g.DrawString(string.Format("{0:N0}", r["ThanhTien"]), f, Brushes.Black, 450, y); y += 22;
                 }
                 y += 10; g.DrawLine(Pens.Gray, 20, y, 550, y); y += 10;
-                g.DrawString($"TỔNG CỘNG: {GetTongTienHang() - _giamGia:N0} đ", new Font("Segoe UI", 12, FontStyle.Bold), Brushes.Black, 300, y);
+                g.DrawString($"TỔNG CỘNG: {GetTongTienHang() - GetGiamGia(GetTongTienHang()):N0} đ", new Font("Segoe UI", 12, FontStyle.Bold), Brushes.Black, 300, y);
             };
             new PrintPreviewDialog { Document = doc }.ShowDialog();
         }

@@ -62,8 +62,8 @@ namespace QuanLyBanHang.GUI
             // Menu Items for Sidebar
             AddSidebarButton("🏠 Trang chủ", (s, e) => ShowDashboard(), true);
             AddSidebarButton("🛒 Bán hàng (POS)", (s, e) => OpenFormInPanel(new frmPOS()));
-            
             AddSidebarSeparator("DANH MỤC");
+            AddSidebarButton("📁 Danh mục", (s, e) => OpenFormInPanel(new frmDanhMuc()));
             AddSidebarButton("👥 Khách hàng", (s, e) => OpenFormInPanel(new frmKhachHang()));
             AddSidebarButton("📦 Sản phẩm", (s, e) => OpenFormInPanel(new frmSanPham()));
             AddSidebarButton("🏭 Nhà cung cấp", (s, e) => OpenFormInPanel(new frmNhaCungCap()));

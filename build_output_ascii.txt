@@ -1,0 +1,26 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  QuanLyBanHang.DTO -> D:\DACS\QuanLyBanHang.DTO\bin\Debug\net8.0\QuanLyBanHang.DTO.dll
+D:\DACS\QuanLyBanHang.DAL\DatabaseHelper.cs(129,54): error CS1003: Syntax error, ',' expected [D:\DACS\QuanLyBanHang.DAL\QuanLyBanHang.DAL.csproj]
+D:\DACS\QuanLyBanHang.DAL\DatabaseHelper.cs(129,58): error CS1003: Syntax error, ',' expected [D:\DACS\QuanLyBanHang.DAL\QuanLyBanHang.DAL.csproj]
+D:\DACS\QuanLyBanHang.DAL\DatabaseHelper.cs(129,62): error CS1003: Syntax error, ',' expected [D:\DACS\QuanLyBanHang.DAL\QuanLyBanHang.DAL.csproj]
+D:\DACS\QuanLyBanHang.DAL\DatabaseHelper.cs(129,67): error CS1003: Syntax error, ',' expected [D:\DACS\QuanLyBanHang.DAL\QuanLyBanHang.DAL.csproj]
+D:\DACS\QuanLyBanHang.DAL\DatabaseHelper.cs(129,72): error CS1003: Syntax error, ',' expected [D:\DACS\QuanLyBanHang.DAL\QuanLyBanHang.DAL.csproj]
+D:\DACS\QuanLyBanHang.DAL\DatabaseHelper.cs(129,74): error CS1003: Syntax error, ',' expected [D:\DACS\QuanLyBanHang.DAL\QuanLyBanHang.DAL.csproj]
+D:\DACS\QuanLyBanHang.DAL\DatabaseHelper.cs(129,76): error CS1003: Syntax error, ',' expected [D:\DACS\QuanLyBanHang.DAL\QuanLyBanHang.DAL.csproj]
+D:\DACS\QuanLyBanHang.DAL\DatabaseHelper.cs(129,78): error CS1003: Syntax error, ',' expected [D:\DACS\QuanLyBanHang.DAL\QuanLyBanHang.DAL.csproj]
+
+Build FAILED.
+
+D:\DACS\QuanLyBanHang.DAL\DatabaseHelper.cs(129,54): error CS1003: Syntax error, ',' expected [D:\DACS\QuanLyBanHang.DAL\QuanLyBanHang.DAL.csproj]
+D:\DACS\QuanLyBanHang.DAL\DatabaseHelper.cs(129,58): error CS1003: Syntax error, ',' expected [D:\DACS\QuanLyBanHang.DAL\QuanLyBanHang.DAL.csproj]
+D:\DACS\QuanLyBanHang.DAL\DatabaseHelper.cs(129,62): error CS1003: Syntax error, ',' expected [D:\DACS\QuanLyBanHang.DAL\QuanLyBanHang.DAL.csproj]
+D:\DACS\QuanLyBanHang.DAL\DatabaseHelper.cs(129,67): error CS1003: Syntax error, ',' expected [D:\DACS\QuanLyBanHang.DAL\QuanLyBanHang.DAL.csproj]
+D:\DACS\QuanLyBanHang.DAL\DatabaseHelper.cs(129,72): error CS1003: Syntax error, ',' expected [D:\DACS\QuanLyBanHang.DAL\QuanLyBanHang.DAL.csproj]
+D:\DACS\QuanLyBanHang.DAL\DatabaseHelper.cs(129,74): error CS1003: Syntax error, ',' expected [D:\DACS\QuanLyBanHang.DAL\QuanLyBanHang.DAL.csproj]
+D:\DACS\QuanLyBanHang.DAL\DatabaseHelper.cs(129,76): error CS1003: Syntax error, ',' expected [D:\DACS\QuanLyBanHang.DAL\QuanLyBanHang.DAL.csproj]
+D:\DACS\QuanLyBanHang.DAL\DatabaseHelper.cs(129,78): error CS1003: Syntax error, ',' expected [D:\DACS\QuanLyBanHang.DAL\QuanLyBanHang.DAL.csproj]
+    0 Warning(s)
+    8 Error(s)
+
+Time Elapsed 00:00:00.77

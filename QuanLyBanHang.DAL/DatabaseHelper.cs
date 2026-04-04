@@ -97,5 +97,37 @@ namespace QuanLyBanHang.DAL
                 return false;
             }
         }
+
+        /// <summary>
+        /// Khởi tạo và cập nhật schema CSDL cho V3.1 (Thêm Danh Mục)
+        /// </summary>
+        public static void InitUpdate_V3_1()
+        {
+            try
+            {
+                string script = @"
+                    IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'DanhMuc')
+                    BEGIN
+                        CREATE TABLE DanhMuc (
+                            MaDanhMuc NVARCHAR(20) NOT NULL PRIMARY KEY,
+                            TenDanhMuc NVARCHAR(100) NOT NULL
+                        );
+                        INSERT INTO DanhMuc VALUES ('DM00', N'Chưa phân loại');
+                    END
+
+                    IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('SanPham') AND name = 'MaDanhMuc')
+                    BEGIN
+                        ALTER TABLE SanPham ADD MaDanhMuc NVARCHAR(20) NULL;
+                        EXEC('UPDATE SanPham SET MaDanhMuc = ''DM00'' WHERE MaDanhMuc IS NULL');
+                        ALTER TABLE SanPham ADD CONSTRAINT FK_SanPham_DanhMuc FOREIGN KEY (MaDanhMuc) REFERENCES DanhMuc(MaDanhMuc);
+                    END
+                ";
+                ExecuteNonQuery(script);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine("Lỗi cập nhật CSDL V3.1: " + ex.Message);
+            }
+        }
     }
 }
