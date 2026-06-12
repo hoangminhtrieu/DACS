@@ -6,51 +6,214 @@ namespace QuanLyBanHang.GUI
 {
     public class frmKho : Form
     {
-        private DataGridView dgv = null!;
+        private ListBox lstKho = null!;
+        private DataGridView dgvSanPham = null!;
+        private Label lblKhoTitle = null!;
         private KhoBLL bll = new KhoBLL();
+        private SplitContainer split = null!;
 
-        public frmKho() { InitializeComponent(); LoadData(); }
+        public frmKho()
+        {
+            InitializeComponent();
+            LoadKho();
+            this.Load += (s, e) =>
+            {
+                split.Panel1MinSize = 200;
+                split.Panel2MinSize = 400;
+                split.SplitterDistance = 260;
+            };
+        }
 
         private void InitializeComponent()
         {
             this.ApplyModernStyle();
             this.Text = "🏢 QUẢN LÝ KHO HÀNG";
+            this.Size = new Size(1100, 700);
+            this.StartPosition = FormStartPosition.CenterParent;
 
+            // ===== HEADER =====
             var pnlHeader = UIHelper.CreateHeader("Quản lý Kho hàng");
 
-            var pnlActions = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 50, Padding = new Padding(20, 5, 20, 5), BackColor = Color.White };
-            pnlActions.Controls.Add(UIHelper.CreateActionButton("➕ Thêm mới", UIHelper.clrPrimary, BtnThem_Click));
-            pnlActions.Controls.Add(UIHelper.CreateActionButton("✏️ Sửa", UIHelper.clrAccent, BtnSua_Click));
-            pnlActions.Controls.Add(UIHelper.CreateActionButton("🗑️ Xóa", UIHelper.clrDanger, BtnXoa_Click));
-            pnlActions.Controls.Add(UIHelper.CreateActionButton("🔄 Làm mới", Color.Gray, (s, e) => LoadData()));
+            // ===== ACTION BAR =====
+            var pnlActions = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Top, Height = 50,
+                Padding = new Padding(20, 5, 20, 5), BackColor = Color.White
+            };
+            pnlActions.Controls.Add(UIHelper.CreateActionButton("➕ Thêm kho", UIHelper.clrPrimary, BtnThem_Click));
+            pnlActions.Controls.Add(UIHelper.CreateActionButton("✏️ Sửa kho", UIHelper.clrAccent, BtnSua_Click));
+            pnlActions.Controls.Add(UIHelper.CreateActionButton("🗑️ Xóa kho", UIHelper.clrDanger, BtnXoa_Click));
+            pnlActions.Controls.Add(UIHelper.CreateActionButton("🔄 Làm mới", Color.Gray, (s, e) => LoadKho()));
 
-            dgv = UIHelper.CreateModernDGV();
-            dgv.Dock = DockStyle.Fill;
+            // ===== MAIN SPLIT LAYOUT =====
+            split = new SplitContainer
+            {
+                Dock = DockStyle.Fill,
+                BorderStyle = BorderStyle.None,
+                BackColor = UIHelper.clrBackground
+            };
 
-            this.Controls.Add(dgv);
+            // ---- LEFT: Danh sách Kho ----
+            var pnlLeft = new Panel { Dock = DockStyle.Fill, BackColor = Color.White, Padding = new Padding(0) };
+
+            var lblKhoHeader = new Label
+            {
+                Text = "  📦 DANH SÁCH KHO",
+                Dock = DockStyle.Top,
+                Height = 42,
+                Font = new Font("Segoe UI", 11, FontStyle.Bold),
+                BackColor = Color.FromArgb(15, 23, 42),
+                ForeColor = Color.White,
+                TextAlign = ContentAlignment.MiddleLeft
+            };
+
+            lstKho = new ListBox
+            {
+                Dock = DockStyle.Fill,
+                Font = new Font("Segoe UI", 12),
+                BorderStyle = BorderStyle.None,
+                ItemHeight = 42,
+                BackColor = Color.White,
+                ForeColor = UIHelper.clrTextBase,
+                DrawMode = DrawMode.OwnerDrawFixed
+            };
+            lstKho.DrawItem += LstKho_DrawItem;
+            lstKho.SelectedIndexChanged += LstKho_SelectedIndexChanged;
+
+            pnlLeft.Controls.Add(lstKho);
+            pnlLeft.Controls.Add(lblKhoHeader);
+            split.Panel1.Controls.Add(pnlLeft);
+
+            // ---- RIGHT: Sản phẩm trong kho ----
+            var pnlRight = new Panel { Dock = DockStyle.Fill, BackColor = UIHelper.clrBackground, Padding = new Padding(0) };
+
+            lblKhoTitle = new Label
+            {
+                Text = "  👈 Chọn một kho để xem sản phẩm",
+                Dock = DockStyle.Top,
+                Height = 42,
+                Font = new Font("Segoe UI", 11, FontStyle.Bold),
+                BackColor = UIHelper.clrPrimary,
+                ForeColor = Color.White,
+                TextAlign = ContentAlignment.MiddleLeft
+            };
+
+            dgvSanPham = UIHelper.CreateModernDGV();
+            dgvSanPham.Dock = DockStyle.Fill;
+            dgvSanPham.AutoGenerateColumns = false;
+            dgvSanPham.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "MaSanPham", HeaderText = "Mã SP", Width = 90 });
+            dgvSanPham.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "TenSanPham", HeaderText = "Tên Sản Phẩm", FillWeight = 200 });
+            dgvSanPham.Columns.Add(new DataGridViewTextBoxColumn { DataPropertyName = "DonViTinh", HeaderText = "ĐVT", Width = 70 });
+            dgvSanPham.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                DataPropertyName = "DonGia", HeaderText = "Đơn Giá", Width = 120,
+                DefaultCellStyle = new DataGridViewCellStyle { Format = "N0", Alignment = DataGridViewContentAlignment.MiddleRight }
+            });
+            dgvSanPham.Columns.Add(new DataGridViewTextBoxColumn
+            {
+                DataPropertyName = "TonKho", HeaderText = "Tồn Kho", Width = 100,
+                DefaultCellStyle = new DataGridViewCellStyle { Alignment = DataGridViewContentAlignment.MiddleCenter }
+            });
+
+            pnlRight.Controls.Add(dgvSanPham);
+            pnlRight.Controls.Add(lblKhoTitle);
+            split.Panel2.Controls.Add(pnlRight);
+
+            // ===== ASSEMBLE =====
+            this.Controls.Add(split);
             this.Controls.Add(pnlActions);
             this.Controls.Add(pnlHeader);
         }
 
-        private void LoadData()
+        // Custom draw để làm nổi bật item kho được chọn
+        private void LstKho_DrawItem(object? sender, DrawItemEventArgs e)
         {
-            try { dgv.DataSource = bll.GetAll(); if (dgv.Columns.Count > 0) { dgv.Columns["MaKho"].HeaderText = "Mã kho"; dgv.Columns["TenKho"].HeaderText = "Tên kho"; } }
+            if (e.Index < 0 || lstKho.Items[e.Index] is not DataRowView drv) return;
+
+            bool selected = (e.State & DrawItemState.Selected) == DrawItemState.Selected;
+            Color bg = selected ? UIHelper.clrPrimary : Color.White;
+            Color fg = selected ? Color.White : UIHelper.clrTextBase;
+
+            e.Graphics.FillRectangle(new SolidBrush(bg), e.Bounds);
+
+            string ma = drv["MaKho"]?.ToString() ?? "";
+            string ten = drv["TenKho"]?.ToString() ?? "";
+            string text = $"  🏢 {ten}  ({ma})";
+
+            e.Graphics.DrawString(text, new Font("Segoe UI", 11, selected ? FontStyle.Bold : FontStyle.Regular),
+                new SolidBrush(fg), e.Bounds.X, e.Bounds.Y + 10);
+
+            // Divider line
+            if (!selected)
+                e.Graphics.DrawLine(new Pen(UIHelper.clrBorder), e.Bounds.Left, e.Bounds.Bottom - 1, e.Bounds.Right, e.Bounds.Bottom - 1);
+        }
+
+        private void LstKho_SelectedIndexChanged(object? sender, EventArgs e)
+        {
+            if (lstKho.SelectedItem is not DataRowView drv) return;
+            string maKho = drv["MaKho"]?.ToString() ?? "";
+            string tenKho = drv["TenKho"]?.ToString() ?? "";
+
+            lblKhoTitle.Text = $"  📦 Sản phẩm trong kho: {tenKho} ({maKho})";
+            try
+            {
+                dgvSanPham.DataSource = bll.GetSanPhamTheoKho(maKho);
+                if (dgvSanPham.Rows.Count == 0)
+                    lblKhoTitle.Text = $"  ⚠️ Kho {tenKho} chưa có sản phẩm nào được nhập";
+            }
+            catch (Exception ex) { MessageBox.Show("Lỗi tải sản phẩm: " + ex.Message); }
+        }
+
+        private void LoadKho()
+        {
+            try
+            {
+                var dt = bll.GetAll();
+                lstKho.DataSource = dt;
+                lstKho.DisplayMember = "TenKho";
+                lstKho.ValueMember = "MaKho";
+
+                // Clear product grid nếu danh sách kho được làm mới
+                dgvSanPham.DataSource = null;
+                lblKhoTitle.Text = "  👈 Chọn một kho để xem sản phẩm";
+            }
             catch (Exception ex) { MessageBox.Show("Lỗi: " + ex.Message); }
         }
 
-        private void BtnThem_Click(object? sender, EventArgs e) { using var frm = new frmKhoDialog(); if (frm.ShowDialog() == DialogResult.OK) LoadData(); }
+        private string GetSelectedMaKho()
+        {
+            if (lstKho.SelectedItem is DataRowView drv)
+                return drv["MaKho"]?.ToString() ?? "";
+            return "";
+        }
+
+        private void BtnThem_Click(object? sender, EventArgs e)
+        {
+            using var frm = new frmKhoDialog();
+            if (frm.ShowDialog() == DialogResult.OK) LoadKho();
+        }
+
         private void BtnSua_Click(object? sender, EventArgs e)
         {
-            if (dgv.CurrentRow == null) { MessageBox.Show("Vui lòng chọn một dòng."); return; }
-            var kho = new KhoDTO { MaKho = dgv.CurrentRow.Cells["MaKho"].Value?.ToString() ?? "", TenKho = dgv.CurrentRow.Cells["TenKho"].Value?.ToString() ?? "" };
-            using var frm = new frmKhoDialog(kho); if (frm.ShowDialog() == DialogResult.OK) LoadData();
+            if (lstKho.SelectedItem is not DataRowView drv) { MessageBox.Show("Vui lòng chọn một kho."); return; }
+            var kho = new KhoDTO
+            {
+                MaKho = drv["MaKho"]?.ToString() ?? "",
+                TenKho = drv["TenKho"]?.ToString() ?? ""
+            };
+            using var frm = new frmKhoDialog(kho);
+            if (frm.ShowDialog() == DialogResult.OK) LoadKho();
         }
+
         private void BtnXoa_Click(object? sender, EventArgs e)
         {
-            if (dgv.CurrentRow == null) return;
-            string ma = dgv.CurrentRow.Cells["MaKho"].Value?.ToString() ?? "";
+            string ma = GetSelectedMaKho();
+            if (string.IsNullOrEmpty(ma)) { MessageBox.Show("Vui lòng chọn một kho."); return; }
             if (MessageBox.Show($"Xóa kho '{ma}'?", "Xác nhận", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes)
-            { try { bll.Delete(ma); LoadData(); } catch (Exception ex) { MessageBox.Show(ex.Message); } }
+            {
+                try { bll.Delete(ma); LoadKho(); }
+                catch (Exception ex) { MessageBox.Show(ex.Message); }
+            }
         }
     }
 
@@ -89,7 +252,7 @@ namespace QuanLyBanHang.GUI
             btnOK.Location = new Point(130, y);
             var btnCancel = UIHelper.CreateActionButton("Hủy", Color.Gray, (s, e) => this.Close());
             btnCancel.Location = new Point(270, y);
-            
+
             pnlMain.Controls.AddRange(new Control[] { btnOK, btnCancel });
             this.Controls.Add(pnlMain);
         }

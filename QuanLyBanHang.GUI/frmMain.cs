@@ -285,9 +285,22 @@ namespace QuanLyBanHang.GUI
 
         private void OpenFormInPanel(Form form)
         {
+            // Dispose and close existing child forms/controls in pnlContent to prevent resource leaks
+            foreach (Control ctrl in pnlContent.Controls)
+            {
+                if (ctrl is Form oldForm)
+                {
+                    oldForm.Close();
+                }
+                ctrl.Dispose();
+            }
             pnlContent.Controls.Clear();
-            form.TopLevel = false; form.FormBorderStyle = FormBorderStyle.None; form.Dock = DockStyle.Fill;
-            pnlContent.Controls.Add(form); form.Show();
+
+            form.TopLevel = false; 
+            form.FormBorderStyle = FormBorderStyle.None; 
+            form.Dock = DockStyle.Fill;
+            pnlContent.Controls.Add(form); 
+            form.Show();
         }
     }
 }

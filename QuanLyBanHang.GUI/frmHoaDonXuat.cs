@@ -107,7 +107,20 @@ namespace QuanLyBanHang.GUI
             });
             btnThemSP.Width = 45; pnlItemInput.Controls.Add(btnThemSP);
 
-            btnXoaDong = UIHelper.CreateActionButton("🗑️", UIHelper.clrDanger, (s, e) => { if (dgvChiTiet.CurrentRow != null) { dtChiTiet.Rows.RemoveAt(dgvChiTiet.CurrentRow.Index); UpdateTongTien(); } });
+            btnXoaDong = UIHelper.CreateActionButton("🗑️", UIHelper.clrDanger, (s, e) =>
+            {
+                if (dgvChiTiet.CurrentRow == null || dgvChiTiet.CurrentRow.IsNewRow) return;
+                var ds = dgvChiTiet.DataSource as DataTable;
+                if (ds == null) return;
+                int idx = dgvChiTiet.CurrentRow.Index;
+                if (idx >= 0 && idx < ds.Rows.Count)
+                {
+                    ds.Rows.RemoveAt(idx);
+                    // Sync dtChiTiet nếu DataSource bị đổi
+                    if (!ReferenceEquals(ds, dtChiTiet)) dtChiTiet = ds;
+                    UpdateTongTien();
+                }
+            });
             btnXoaDong.Width = 45; pnlItemInput.Controls.Add(btnXoaDong);
 
             dgvChiTiet = UIHelper.CreateModernDGV();

@@ -12,6 +12,24 @@ namespace QuanLyBanHang.DAL
             return DatabaseHelper.ExecuteQuery(query);
         }
 
+        /// <summary>
+        /// Lấy danh sách SP kèm tồn kho hiện tại (tính từ nhập/xuất thực tế).
+        /// </summary>
+        public DataTable GetAllVoiTon()
+        {
+            string query = @"
+                SELECT sp.MaSanPham, sp.TenSanPham, sp.DonViTinh, sp.DonGia,
+                    sp.TonKhoBanDau
+                    + ISNULL((SELECT SUM(ct.SoLuong) FROM ChiTietHoaDonNhap ct WHERE ct.MaSanPham = sp.MaSanPham), 0)
+                    - ISNULL((SELECT SUM(ct.SoLuong) FROM ChiTietHoaDonXuat ct
+                              INNER JOIN HoaDonXuat h ON ct.SoPhieuXuat = h.SoPhieuXuat
+                              WHERE ct.MaSanPham = sp.MaSanPham AND h.TrangThai = N'Completed'), 0)
+                    AS TonHienTai
+                FROM SanPham sp
+                ORDER BY sp.TenSanPham";
+            return DatabaseHelper.ExecuteQuery(query);
+        }
+
         public DataTable GetByMa(string maSP)
         {
             string query = "SELECT * FROM SanPham WHERE MaSanPham = @MaSanPham";
@@ -28,7 +46,7 @@ namespace QuanLyBanHang.DAL
 
         public DataTable Search(string keyword)
         {
-            string query = "SELECT sp.*, dm.TenDanhMuc FROM SanPham sp LEFT JOIN DanhMuc dm ON sp.MaDanhMuc = dm.MaDanhMuc WHERE sp.TenSanPham LIKE @Keyword OR sp.MaSanPham LIKE @Keyword OR sp.MaVach LIKE @Keyword";
+            string query = "SELECT sp.MaSanPham, sp.TenSanPham, sp.MaDanhMuc, dm.TenDanhMuc, sp.MaVach, sp.DonViTinh, sp.DonGia, sp.TonKhoBanDau, sp.MucTonToiThieu, sp.NgayTao FROM SanPham sp LEFT JOIN DanhMuc dm ON sp.MaDanhMuc = dm.MaDanhMuc WHERE sp.TenSanPham LIKE @Keyword OR sp.MaSanPham LIKE @Keyword OR sp.MaVach LIKE @Keyword";
             SqlParameter[] parameters = { new SqlParameter("@Keyword", $"%{keyword}%") };
             return DatabaseHelper.ExecuteQuery(query, parameters);
         }
@@ -62,6 +80,7 @@ namespace QuanLyBanHang.DAL
                 new SqlParameter("@MaSanPham", sp.MaSanPham),
                 new SqlParameter("@TenSanPham", sp.TenSanPham),
                 new SqlParameter("@MaVach", (object?)sp.MaVach ?? DBNull.Value),
+                new SqlParameter("@MaDanhMuc", (object?)sp.MaDanhMuc ?? DBNull.Value),
                 new SqlParameter("@DonViTinh", (object?)sp.DonViTinh ?? DBNull.Value),
                 new SqlParameter("@DonGia", sp.DonGia),
                 new SqlParameter("@TonKhoBanDau", sp.TonKhoBanDau),
@@ -80,6 +99,7 @@ namespace QuanLyBanHang.DAL
             {
                 new SqlParameter("@MaSanPham", sp.MaSanPham),
                 new SqlParameter("@TenSanPham", sp.TenSanPham),
+                new SqlParameter("@MaDanhMuc", (object?)sp.MaDanhMuc ?? DBNull.Value),
                 new SqlParameter("@MaVach", (object?)sp.MaVach ?? DBNull.Value),
                 new SqlParameter("@DonViTinh", (object?)sp.DonViTinh ?? DBNull.Value),
                 new SqlParameter("@DonGia", sp.DonGia),

@@ -3,4 +3,6 @@
   <Project Path="QuanLyBanHang.DAL/QuanLyBanHang.DAL.csproj" />
   <Project Path="QuanLyBanHang.DTO/QuanLyBanHang.DTO.csproj" />
   <Project Path="QuanLyBanHang.GUI/QuanLyBanHang.GUI.csproj" />
+  <Project Path="QuanLyBanHang.Tests/QuanLyBanHang.Tests.csproj" />
+  <Project Path="QuanLyBanHang.UITests/QuanLyBanHang.UITests.csproj" />
 </Solution>

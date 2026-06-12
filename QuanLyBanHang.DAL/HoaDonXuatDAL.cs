@@ -100,6 +100,29 @@ namespace QuanLyBanHang.DAL
             return DatabaseHelper.ExecuteNonQuery(query, parameters);
         }
 
+        /// <summary>
+        /// Lấy số phiếu xuất tiếp theo, format: PXyyMMdd + 3 chữ số tự tăng (VD: PX260530001)
+        /// </summary>
+        public string GetNextSoPhieu()
+        {
+            string prefix = $"PX{DateTime.Now:yyMMdd}";
+            string query = @"SELECT MAX(SoPhieuXuat) FROM HoaDonXuat 
+                             WHERE SoPhieuXuat LIKE @Prefix + '%'";
+            SqlParameter[] parameters = { new SqlParameter("@Prefix", prefix) };
+            object? result = DatabaseHelper.ExecuteScalar(query, parameters);
+
+            if (result == null || result == DBNull.Value)
+                return prefix + "001";
+
+            string lastSoPhieu = result.ToString()!;
+            // Lấy 3 ký tự cuối (phần số) và +1
+            string numberPart = lastSoPhieu.Substring(prefix.Length);
+            if (int.TryParse(numberPart, out int lastNum))
+                return prefix + (lastNum + 1).ToString("D3");
+
+            return prefix + "001";
+        }
+
         public int Delete(string soPhieu)
         {
             string queryChiTiet = "DELETE FROM ChiTietHoaDonXuat WHERE SoPhieuXuat = @SoPhieuXuat";

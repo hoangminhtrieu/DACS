@@ -10,7 +10,7 @@ namespace QuanLyBanHang.GUI
         private DataGridView dgvChiTietHD = null!;
         private Label lblTongHoan = null!;
         private HoaDonXuatBLL hdBLL = new(); private TraHangBLL traBLL = new();
-        private DataTable dtChiTietHD = null!;
+        private DataTable? dtChiTietHD;
 
         public frmTraHang() { InitializeComponent(); }
 
@@ -33,8 +33,9 @@ namespace QuanLyBanHang.GUI
             txtSoPhieu = new TextBox { Location = new Point(420, 5), Width = 150, Font = new Font("Segoe UI", 11) };
             pnlRow1.Controls.Add(txtSoPhieu);
             
-            pnlRow1.Controls.Add(UIHelper.CreateActionButton("🔍 Tìm hóa đơn", UIHelper.clrPrimary, BtnTimHD_Click));
-            pnlRow1.Controls.Find("btn", true)[0].Location = new Point(580, 2);
+            var btnTimHD = UIHelper.CreateActionButton("🔍 Tìm hóa đơn", UIHelper.clrPrimary, BtnTimHD_Click);
+            btnTimHD.Location = new Point(580, 2);
+            pnlRow1.Controls.Add(btnTimHD);
             pnlInfo.Controls.Add(pnlRow1);
 
             var pnlRow2 = new Panel { Width = 800, Height = 35, Margin = new Padding(0, 10, 0, 0) };

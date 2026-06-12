@@ -45,23 +45,23 @@ namespace QuanLyBanHang.GUI
             // Username
             var pnlUser = new Panel { Dock = DockStyle.Top, Height = 80, Padding = new Padding(0, 10, 0, 0) };
             pnlUser.Controls.Add(new Label { Text = "Username", Font = new Font("Segoe UI Semibold", 9), ForeColor = clrTextBase, Location = new Point(0, 5), AutoSize = true });
-            txtUsername = new TextBox { Location = new Point(0, 30), Width = 350, Font = new Font("Segoe UI", 12), PlaceholderText = "Enter your username" };
+            txtUsername = new TextBox { Name = "txtUsername", AccessibleName = "txtUsername", Location = new Point(0, 30), Width = 350, Font = new Font("Segoe UI", 12), PlaceholderText = "Enter your username" };
             pnlUser.Controls.Add(txtUsername);
 
             // Password
             var pnlPass = new Panel { Dock = DockStyle.Top, Height = 80 };
             pnlPass.Controls.Add(new Label { Text = "Password", Font = new Font("Segoe UI Semibold", 9), ForeColor = clrTextBase, Location = new Point(0, 5), AutoSize = true });
-            txtPassword = new TextBox { Location = new Point(0, 30), Width = 350, Font = new Font("Segoe UI", 12), PasswordChar = '●', PlaceholderText = "••••••••" };
+            txtPassword = new TextBox { Name = "txtPassword", AccessibleName = "txtPassword", Location = new Point(0, 30), Width = 350, Font = new Font("Segoe UI", 12), PasswordChar = '●', PlaceholderText = "••••••••" };
             pnlPass.Controls.Add(txtPassword);
 
             // Buttons
-            btnDangNhap = new Button { Text = "Sign In", Font = new Font("Segoe UI", 11, FontStyle.Bold), BackColor = clrPrimary, ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Cursor = Cursors.Hand };
+            btnDangNhap = new Button { Name = "btnDangNhap", AccessibleName = "btnDangNhap", Text = "Sign In", Font = new Font("Segoe UI", 11, FontStyle.Bold), BackColor = clrPrimary, ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Cursor = Cursors.Hand };
             btnDangNhap.FlatAppearance.BorderSize = 0;
             btnDangNhap.Size = new Size(350, 45);
             btnDangNhap.Location = new Point(0, 230);
             btnDangNhap.Click += BtnDangNhap_Click;
 
-            btnThoat = new Button { Text = "×", Font = new Font("Segoe UI", 14), ForeColor = Color.Gray, FlatStyle = FlatStyle.Flat, Cursor = Cursors.Hand, Size = new Size(30,30), Location = new Point(460, 10) };
+            btnThoat = new Button { Name = "btnThoat", AccessibleName = "btnThoat", Text = "×", Font = new Font("Segoe UI", 14), ForeColor = Color.Gray, FlatStyle = FlatStyle.Flat, Cursor = Cursors.Hand, Size = new Size(30,30), Location = new Point(460, 10) };
             btnThoat.FlatAppearance.BorderSize = 0;
             btnThoat.Click += (s, e) => Application.Exit();
 

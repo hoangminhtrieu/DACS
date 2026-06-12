@@ -10,6 +10,7 @@ namespace QuanLyBanHang.BLL
 
         public DataTable GetAll() => _dal.GetAll();
         public DataTable GetByMa(string maKho) => _dal.GetByMa(maKho);
+        public DataTable GetSanPhamTheoKho(string maKho) => _dal.GetSanPhamTheoKho(maKho);
 
         public int Insert(KhoDTO kho)
         {

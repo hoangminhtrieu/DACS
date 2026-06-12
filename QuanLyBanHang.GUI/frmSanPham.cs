@@ -1,6 +1,7 @@
 using QuanLyBanHang.BLL;
 using QuanLyBanHang.DTO;
 using System.Data;
+using System.Drawing.Printing;
 
 namespace QuanLyBanHang.GUI
 {
@@ -34,6 +35,9 @@ namespace QuanLyBanHang.GUI
             var btnCanhBao = UIHelper.CreateActionButton("⚠️ Hết hàng", UIHelper.clrWarning, (s, e) => { try { dgv.DataSource = bll.GetCanhBaoHetHang(); } catch (Exception ex) { MessageBox.Show(ex.Message); } });
             btnCanhBao.Width = 120; pnlActions.Controls.Add(btnCanhBao);
 
+            var btnBarcode = UIHelper.CreateActionButton("🏷️ In mã vạch", Color.FromArgb(59, 130, 246), BtnInMaVach_Click);
+            btnBarcode.Width = 130; pnlActions.Controls.Add(btnBarcode);
+
             // Grid
             dgv = UIHelper.CreateModernDGV();
             dgv.Dock = DockStyle.Fill;
@@ -41,6 +45,40 @@ namespace QuanLyBanHang.GUI
             this.Controls.Add(dgv);
             this.Controls.Add(pnlActions);
             this.Controls.Add(pnlHeader);
+        }
+
+        private void BtnInMaVach_Click(object? s, EventArgs e)
+        {
+            if (dgv.CurrentRow == null) { MessageBox.Show("Chọn một sản phẩm."); return; }
+            var r = dgv.CurrentRow;
+            string maSP = r.Cells["MaSanPham"].Value?.ToString() ?? "";
+            string tenSP = r.Cells["TenSanPham"].Value?.ToString() ?? "";
+            decimal donGia = r.Cells["DonGia"].Value != null ? Convert.ToDecimal(r.Cells["DonGia"].Value) : 0;
+            string maVach = dgv.Columns.Contains("MaVach") && r.Cells["MaVach"].Value != null
+                ? r.Cells["MaVach"].Value.ToString() ?? "" : "";
+
+            // Nếu chưa có mã vạch → tự sinh
+            if (string.IsNullOrWhiteSpace(maVach))
+            {
+                maVach = BarcodeHelper.GenerateBarcode(maSP);
+                // Lưu mã vạch vào DB
+                try {
+                    var sp = new SanPhamDTO { MaSanPham = maSP, TenSanPham = tenSP, MaVach = maVach, DonGia = donGia };
+                    // Load full data từ DB trước khi update
+                    DataTable dtSP = bll.GetByMa(maSP);
+                    if (dtSP.Rows.Count > 0) {
+                        var row = dtSP.Rows[0];
+                        sp.MaDanhMuc = row["MaDanhMuc"]?.ToString() ?? "DM00";
+                        sp.DonViTinh = row["DonViTinh"]?.ToString();
+                        sp.TonKhoBanDau = Convert.ToInt32(row["TonKhoBanDau"]);
+                        sp.MucTonToiThieu = Convert.ToInt32(row["MucTonToiThieu"]);
+                    }
+                    bll.Update(sp);
+                    LoadData();
+                } catch (Exception ex) { MessageBox.Show("Lỗi lưu mã vạch: " + ex.Message); }
+            }
+
+            BarcodeHelper.PrintLabel(maVach, tenSP, donGia);
         }
 
         private void LoadData()
@@ -76,13 +114,13 @@ namespace QuanLyBanHang.GUI
             {
                 MaSanPham = r.Cells["MaSanPham"].Value?.ToString() ?? "",
                 TenSanPham = r.Cells["TenSanPham"].Value?.ToString() ?? "",
-                MaDanhMuc = r.DataGridView.Columns.Contains("MaDanhMuc") ? r.Cells["MaDanhMuc"].Value?.ToString() ?? "DM00" : "DM00",
-                MaVach = r.DataGridView.Columns.Contains("MaVach") ? r.Cells["MaVach"].Value?.ToString() : null,
-                DonViTinh = r.DataGridView.Columns.Contains("DonViTinh") ? r.Cells["DonViTinh"].Value?.ToString() : null,
-                DonGia = r.DataGridView.Columns.Contains("DonGia") ? Convert.ToDecimal(r.Cells["DonGia"].Value) : 0,
-                TonKhoBanDau = r.DataGridView.Columns.Contains("TonKhoBanDau") ? Convert.ToInt32(r.Cells["TonKhoBanDau"].Value) : 0,
-                MucTonToiThieu = r.DataGridView.Columns.Contains("MucTonToiThieu") ? Convert.ToInt32(r.Cells["MucTonToiThieu"].Value) : 10,
-                NgayTao = r.DataGridView.Columns.Contains("NgayTao") ? Convert.ToDateTime(r.Cells["NgayTao"].Value) : DateTime.Now
+                MaDanhMuc = dgv.Columns.Contains("MaDanhMuc") ? r.Cells["MaDanhMuc"].Value?.ToString() ?? "DM00" : "DM00",
+                MaVach = dgv.Columns.Contains("MaVach") ? r.Cells["MaVach"].Value?.ToString() : null,
+                DonViTinh = dgv.Columns.Contains("DonViTinh") ? r.Cells["DonViTinh"].Value?.ToString() : null,
+                DonGia = dgv.Columns.Contains("DonGia") ? Convert.ToDecimal(r.Cells["DonGia"].Value) : 0,
+                TonKhoBanDau = dgv.Columns.Contains("TonKhoBanDau") ? Convert.ToInt32(r.Cells["TonKhoBanDau"].Value) : 0,
+                MucTonToiThieu = dgv.Columns.Contains("MucTonToiThieu") ? Convert.ToInt32(r.Cells["MucTonToiThieu"].Value) : 10,
+                NgayTao = dgv.Columns.Contains("NgayTao") ? Convert.ToDateTime(r.Cells["NgayTao"].Value) : DateTime.Now
             };
             using var f = new frmSanPhamDialog(sp); if (f.ShowDialog() == DialogResult.OK) LoadData();
         }
@@ -100,6 +138,7 @@ namespace QuanLyBanHang.GUI
         private TextBox txtMa = null!, txtTen = null!, txtDVT = null!, txtMaVach = null!;
         private ComboBox cboDanhMuc = null!;
         private NumericUpDown numDG = null!, numTon = null!, numMin = null!;
+        private PictureBox? picBarcode;
         private bool _isEdit; private SanPhamDTO? _ex; private SanPhamBLL bll = new();
 
         public frmSanPhamDialog(SanPhamDTO? ex = null) { _ex = ex; _isEdit = ex != null; InitializeComponent(); if (_isEdit) FillData(); }
@@ -108,7 +147,7 @@ namespace QuanLyBanHang.GUI
         {
             this.ApplyModernStyle();
             this.Text = _isEdit ? "SỬA SẢN PHẨM" : "THÊM SẢN PHẨM"; 
-            this.Size = new Size(450, 450);
+            this.Size = new Size(500, 580);
             this.StartPosition = FormStartPosition.CenterParent; 
             this.FormBorderStyle = FormBorderStyle.FixedDialog;
             this.MaximizeBox = false; this.MinimizeBox = false;
@@ -124,7 +163,35 @@ namespace QuanLyBanHang.GUI
             LoadCategories();
 
             AddF(pnlMain, "Mã vạch:", ref y, out txtMaVach);
+            // Nút tự tạo mã vạch
+            var btnGenBarcode = new Button {
+                Text = "✨ Tự tạo", Width = 70, Height = 28,
+                Location = new Point(395, y - 38),
+                BackColor = UIHelper.clrAccent, ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 8, FontStyle.Bold), Cursor = Cursors.Hand
+            };
+            btnGenBarcode.FlatAppearance.BorderSize = 0;
+            btnGenBarcode.Click += (s, e) => {
+                string ma = txtMa.Text.Trim();
+                if (string.IsNullOrEmpty(ma)) { MessageBox.Show("Nhập Mã SP trước."); return; }
+                txtMaVach.Text = BarcodeHelper.GenerateBarcode(ma);
+                UpdateBarcodePreview();
+            };
+            pnlMain.Controls.Add(btnGenBarcode);
+
             AddF(pnlMain, "ĐVT:", ref y, out txtDVT);
+
+            // Barcode preview
+            picBarcode = new PictureBox {
+                Location = new Point(130, y), Size = new Size(260, 80),
+                BorderStyle = BorderStyle.FixedSingle, SizeMode = PictureBoxSizeMode.Zoom,
+                BackColor = Color.White
+            };
+            pnlMain.Controls.Add(new Label { Text = "Xem trước:", Location = new Point(0, y + 25), AutoSize = true, Font = new Font("Segoe UI", 9), ForeColor = UIHelper.clrTextMuted });
+            pnlMain.Controls.Add(picBarcode);
+            y += 90;
+
+            txtMaVach.TextChanged += (s, e) => UpdateBarcodePreview();
 
             pnlMain.Controls.Add(new Label { Text = "Đơn giá:", Location = new Point(0, y + 3), AutoSize = true, Font = new Font("Segoe UI", 10, FontStyle.Bold), ForeColor = UIHelper.clrTextBase });
             numDG = new NumericUpDown { Location = new Point(130, y), Size = new Size(260, 28), Font = new Font("Segoe UI", 11), Maximum = 999999999, ThousandsSeparator = true };
@@ -145,6 +212,15 @@ namespace QuanLyBanHang.GUI
             
             pnlMain.Controls.AddRange(new Control[] { btnOK, btnC });
             this.Controls.Add(pnlMain);
+        }
+
+        private void UpdateBarcodePreview()
+        {
+            if (picBarcode == null) return;
+            string code = txtMaVach.Text.Trim();
+            if (string.IsNullOrEmpty(code)) { picBarcode.Image = null; return; }
+            try { picBarcode.Image = BarcodeHelper.CreateBarcodeImage(code, 260, 70); }
+            catch { picBarcode.Image = null; }
         }
 
         private void AddF(Panel p, string l, ref int y, out TextBox t)

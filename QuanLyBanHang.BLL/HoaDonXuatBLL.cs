@@ -10,6 +10,7 @@ namespace QuanLyBanHang.BLL
         private readonly ChiTietHoaDonXuatDAL _dalCT = new ChiTietHoaDonXuatDAL();
 
         public DataTable GetAll() => _dalHD.GetAll();
+        public string GetNextSoPhieu() => _dalHD.GetNextSoPhieu();
         public DataTable GetByTrangThai(string trangThai) => _dalHD.GetByTrangThai(trangThai);
         public DataTable GetBySoPhieu(string soPhieu) => _dalHD.GetBySoPhieu(soPhieu);
         public DataTable GetChiTiet(string soPhieu) => _dalCT.GetBySoPhieu(soPhieu);

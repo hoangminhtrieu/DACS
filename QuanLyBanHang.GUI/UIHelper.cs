@@ -36,7 +36,9 @@ namespace QuanLyBanHang.GUI
                 Font = new Font("Segoe UI", 10),
                 GridColor = Color.FromArgb(241, 245, 249),
                 EnableHeadersVisualStyles = false,
-                RowTemplate = { Height = 40 }
+                RowTemplate = { Height = 40 },
+                ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing,
+                ColumnHeadersHeight = 40
             };
 
             dgv.ColumnHeadersDefaultCellStyle = new DataGridViewCellStyle
@@ -84,7 +86,7 @@ namespace QuanLyBanHang.GUI
             return btn;
         }
 
-        public static Panel CreateHeader(string title, Control searchBox = null)
+        public static Panel CreateHeader(string title, Control? searchBox = null)
         {
             var pnl = new Panel { Dock = DockStyle.Top, Height = 70, Padding = new Padding(20, 15, 20, 15) };
             

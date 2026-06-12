@@ -13,7 +13,7 @@ namespace QuanLyBanHang.GUI
         private DateTimePicker dtpNgay = null!;
         // Detail controls
         private ComboBox cboKho = null!, cboSanPham = null!;
-        private NumericUpDown numSoLuong = null!, numDonGia = null!, numChietKhau = null!;
+        private NumericUpDown numSoLuong = null!, numDonGia = null!;
         private Button btnThemSP = null!, btnLuu = null!, btnIn = null!, btnXoaDong = null!;
         private DataGridView dgvChiTiet = null!;
         private Label lblTongTien = null!;

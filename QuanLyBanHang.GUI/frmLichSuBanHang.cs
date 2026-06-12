@@ -31,23 +31,28 @@ namespace QuanLyBanHang.GUI
 
             // Panel 1: List
             var pnlLeft = new Panel { Dock = DockStyle.Fill, Padding = new Padding(10) };
-            pnlLeft.Controls.Add(new Label { Text = "Danh sách hóa đơn", Font = new Font("Segoe UI", 10, FontStyle.Bold), Dock = DockStyle.Top, Height = 30 });
+            var lblListTitle = new Label { Text = "Danh sách hóa đơn", Font = new Font("Segoe UI", 10, FontStyle.Bold), Dock = DockStyle.Top, Height = 30 };
             dgvHoaDon = UIHelper.CreateModernDGV();
             dgvHoaDon.Dock = DockStyle.Fill;
             dgvHoaDon.CellClick += (s, e) => {
                 if (e.RowIndex < 0) return;
                 string sp = dgvHoaDon.Rows[e.RowIndex].Cells["SoPhieuXuat"].Value?.ToString() ?? "";
                 dgvChiTiet.DataSource = bll.GetChiTiet(sp);
+                FormatMoneyColumns(dgvChiTiet);
             };
+            // WinForms dock order: Fill first, then Top (processed in reverse)
             pnlLeft.Controls.Add(dgvHoaDon);
+            pnlLeft.Controls.Add(lblListTitle);
             split.Panel1.Controls.Add(pnlLeft);
 
             // Panel 2: Detail
             var pnlRight = new Panel { Dock = DockStyle.Fill, Padding = new Padding(10) };
-            pnlRight.Controls.Add(new Label { Text = "Chi tiết hóa đơn", Font = new Font("Segoe UI", 10, FontStyle.Bold), Dock = DockStyle.Top, Height = 30 });
+            var lblDetailTitle = new Label { Text = "Chi tiết hóa đơn", Font = new Font("Segoe UI", 10, FontStyle.Bold), Dock = DockStyle.Top, Height = 30 };
             dgvChiTiet = UIHelper.CreateModernDGV();
             dgvChiTiet.Dock = DockStyle.Fill;
+            // WinForms dock order: Fill first, then Top (processed in reverse)
             pnlRight.Controls.Add(dgvChiTiet);
+            pnlRight.Controls.Add(lblDetailTitle);
             split.Panel2.Controls.Add(pnlRight);
 
             this.Controls.Add(split);
@@ -55,10 +60,19 @@ namespace QuanLyBanHang.GUI
             this.Controls.Add(pnlHeader);
         }
 
+        private void FormatMoneyColumns(DataGridView dgv)
+        {
+            string[] moneyCols = { "Thue", "GiamGia", "TienKhachDua", "TienThua", "DonGia", "ThanhTien", "ChietKhau" };
+            foreach (DataGridViewColumn col in dgv.Columns)
+                if (Array.Exists(moneyCols, c => c == col.Name))
+                    col.DefaultCellStyle.Format = "N0";
+        }
+
         private void LoadData()
         {
             try {
                 dgvHoaDon.DataSource = bll.GetAll();
+                FormatMoneyColumns(dgvHoaDon);
                 dgvHoaDon.CellFormatting += (s, e) => {
                     if (e.ColumnIndex >= 0 && dgvHoaDon.Columns[e.ColumnIndex].Name == "TrangThai" && e.Value != null) {
                         string val = e.Value.ToString()!;

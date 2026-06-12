@@ -9,6 +9,7 @@ namespace QuanLyBanHang.BLL
         private readonly SanPhamDAL _dal = new SanPhamDAL();
 
         public DataTable GetAll() => _dal.GetAll();
+        public DataTable GetAllVoiTon() => _dal.GetAllVoiTon();
         public DataTable GetByMa(string maSP) => _dal.GetByMa(maSP);
         public DataTable GetByMaVach(string maVach) => _dal.GetByMaVach(maVach);
         public DataTable Search(string keyword) => _dal.Search(keyword);

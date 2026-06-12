@@ -126,7 +126,7 @@ namespace QuanLyBanHang.DAL
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine("Lỗi cập nhật CSDL V3.1: " + ex.Message);
+                System.Diagnostics.Debug.WriteLine("Loi cap nhat CSDL V3.1: " + ex.Message);
             }
         }
     }
